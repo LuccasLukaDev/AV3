@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Aeronave {
+  id         String  @id
+  modelo     String
+  tipo       String
+  capacidade String
+  alcance    String
+  etapas     Etapa[]
+  pecas      Peca[]
+  testes     Teste[]
+}
+
+model Etapa {
+  id           String              @id
+  nome         String
+  prazo        String
+  status       String              @default("PENDENTE")
+  idAeronave   String
+  aeronave     Aeronave            @relation(fields: [idAeronave], references: [id])
+  funcionarios EtapaFuncionario[]
+}
+
+model EtapaFuncionario {
+  etapaId       String
+  funcionarioId Int
+  etapa         Etapa       @relation(fields: [etapaId], references: [id],  onDelete: Cascade)
+  funcionario   Funcionario @relation(fields: [funcionarioId], references: [id])
+
+  @@id([etapaId, funcionarioId])
+}
+
+model Peca {
+  id         String    @id
+  nome       String
+  fornecedor String
+  tipo       String
+  status     String
+  idAeronave String?
+  aeronave   Aeronave? @relation(fields: [idAeronave], references: [id])
+}
+
+model Funcionario {
+  id           Int                @id @default(autoincrement())
+  nomeCompleto String
+  username     String             @unique
+  senha        String
+  telefone     String
+  tipo         String
+  endereco     String
+  etapas       EtapaFuncionario[]
+}
+
+model Teste {
+  id         String   @id
+  tipo       String
+  resultado  String
+  idAeronave String
+  aeronave   Aeronave @relation(fields: [idAeronave], references: [id])
+}
